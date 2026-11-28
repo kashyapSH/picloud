@@ -1,0 +1,48 @@
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFilter
+import math
+
+OUT = Path(__file__).resolve().parent.parent / 'dist' / 'assets'
+OUT.mkdir(parents=True, exist_ok=True)
+
+def icon(size):
+    s=1024
+    image=Image.new('RGB',(s,s))
+    px=image.load()
+    for y in range(s):
+        for x in range(s):
+            k=min(1,max(0,(x*.30+y*.70)/s))
+            glow=max(0,1-math.hypot(x-260,y-160)/900)*.18
+            px[x,y]=(int(42-25*k+glow*30),int(151-70*k+glow*100),int(255-12*k))
+    d=ImageDraw.Draw(image)
+    # A white cloud floating above a simple storage dock.
+    d.ellipse((246,374,484,612),fill='white')
+    d.ellipse((358,264,666,572),fill='white')
+    d.ellipse((552,354,788,590),fill='white')
+    d.rounded_rectangle((262,468,786,636),radius=84,fill='white')
+    d.rounded_rectangle((338,684,686,718),radius=17,fill=(154,207,255))
+    for x in (432,512,592): d.ellipse((x-11,758,x+11,780),fill=(219,237,255))
+    return image.resize((size,size),Image.Resampling.LANCZOS)
+
+for size,name in ((192,'icon-192.png'),(512,'icon-512.png'),(180,'apple-touch-icon.png')):
+    icon(size).save(OUT/name,optimize=True)
+
+(OUT/'icon.svg').write_text('''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs><linearGradient id="b" x2=".6" y2="1"><stop stop-color="#36aaff"/><stop offset="1" stop-color="#1254ef"/></linearGradient></defs><rect width="1024" height="1024" rx="230" fill="url(#b)"/><g fill="white"><circle cx="365" cy="493" r="119"/><circle cx="512" cy="418" r="154"/><circle cx="670" cy="472" r="118"/><rect x="262" y="468" width="524" height="168" rx="84"/></g><rect x="338" y="684" width="348" height="34" rx="17" fill="#9acfff"/><g fill="#dbedff"><circle cx="432" cy="769" r="11"/><circle cx="512" cy="769" r="11"/><circle cx="592" cy="769" r="11"/></g></svg>''',encoding='utf-8')
+
+def svg(name,title,defs,body):
+    (OUT/name).write_text(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 700" role="img" aria-label="{title}"><defs>{defs}<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".055"/></feComponentTransfer><feBlend in="SourceGraphic" mode="soft-light"/></filter></defs><g filter="url(#grain)">{body}</g></svg>''',encoding='utf-8')
+
+svg('photo-1.svg','Alpine lake, original demo illustration', '''
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#5095c2"/><stop offset="1" stop-color="#dae7e6"/></linearGradient><linearGradient id="lake" x2="0" y2="1"><stop stop-color="#367f95"/><stop offset="1" stop-color="#073d51"/></linearGradient><linearGradient id="mount" x2="1" y2="1"><stop stop-color="#7096a5"/><stop offset="1" stop-color="#25495b"/></linearGradient>''','''
+<path fill="url(#sky)" d="M0 0h900v700H0z"/><circle cx="685" cy="152" r="49" fill="#f9eccc" opacity=".75"/><path d="M0 370 180 139 327 365 488 110 714 376 900 201V700H0Z" fill="#9fb8c4"/><path d="M0 409 243 136 465 422 629 190 900 417v283H0Z" fill="url(#mount)"/><path d="m243 136-75 91 73-22 67 28zM629 190l-67 95 66-25 54 16z" fill="#e5edf1"/><path d="M0 440q270-44 460 10t440-26v276H0Z" fill="url(#lake)"/><path d="m243 448-91 230 92-46 76 56-67-240zM629 440l-86 215 86-41 56 39-41-213z" fill="#6d9dab" opacity=".14"/><path d="M0 407q82 18 159 120L0 677zM900 393Q790 429 719 700h181z" fill="#153f42"/><path d="M0 572q172 29 315 128H0Z" fill="#203f37"/><path d="M63 401v174m-36-61 36-113 35 113m-65-38 30-95 30 95M824 380v198m-39-62 39-136 39 136m-68-44 29-108 30 108" stroke="#123a38" stroke-width="16" fill="#123a38"/>''')
+
+svg('photo-2.svg','Warm desert dunes, original demo illustration','''<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a4bcc3"/><stop offset="1" stop-color="#f4d4aa"/></linearGradient><linearGradient id="sand" x2=".8" y2="1"><stop stop-color="#f4c993"/><stop offset="1" stop-color="#b66b40"/></linearGradient><linearGradient id="shade" x2="1" y2=".6"><stop stop-color="#ad6540"/><stop offset="1" stop-color="#dd9a67"/></linearGradient>''','''<path fill="url(#sky)" d="M0 0h900v700H0z"/><circle cx="689" cy="192" r="56" fill="#fff1ce" opacity=".85"/><path d="M0 393q246-133 440-30T900 335v365H0Z" fill="#e3b384"/><path d="M0 504Q215 252 547 412T900 424V700H0Z" fill="url(#sand)"/><path d="M0 504Q215 252 547 412Q323 409 198 700H0Z" fill="url(#shade)"/><path d="M0 676Q262 487 503 551T900 538V700H0Z" fill="#efbc83"/><path d="M900 538Q646 572 503 551Q694 605 739 700h161Z" fill="#ba7548"/><path d="M219 479q93-77 206-85m-187 97q87-71 185-82m-168 95q73-59 168-79" fill="none" stroke="#f4cd9b" stroke-width="2" opacity=".4"/>''')
+
+svg('photo-3.svg','Mediterranean coastline, original demo illustration','''<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#64bbda"/><stop offset="1" stop-color="#dcf0ef"/></linearGradient><linearGradient id="sea" x2=".4" y2="1"><stop stop-color="#378fba"/><stop offset=".6" stop-color="#16638f"/><stop offset="1" stop-color="#42aeb8"/></linearGradient><linearGradient id="rock" x2="1" y2="1"><stop stop-color="#eee5c9"/><stop offset="1" stop-color="#a99877"/></linearGradient>''','''<path fill="url(#sky)" d="M0 0h900v700H0z"/><path fill="url(#sea)" d="M0 286h900v414H0z"/><path d="M0 339q183-73 327-9l63 144-121 49-94 146L0 700Z" fill="url(#rock)"/><path d="m0 325 151-36 169 36 43 52-190-22-83 85L0 462Z" fill="#758d6d"/><path d="m0 462 90-22 83-85 190 22 27 97-121 49-94 146L0 700Z" fill="#c9c4aa"/><path d="m90 440 56 95-34 165M173 355l12 176 84-8m51-198-20 116 63-64" fill="none" stroke="#b2ad94" stroke-width="6" opacity=".6"/><path d="M399 476q-31 65-102 76l-89 147" stroke="#d7f4ef" stroke-width="12" fill="none" opacity=".9"/><path d="m594 346 23 37h-42Z" fill="#fff9e9"/><path d="m594 337 1 50m-27 0h55l-13 9h-30z" stroke="#646b70" fill="#555f68" stroke-width="2"/><path d="M445 575h50m165-132h78M363 652h89m218-47h94" stroke="#c3edf0" opacity=".35" stroke-width="3"/>''')
+
+svg('photo-4.svg','Misty pine forest, original demo illustration','''<linearGradient id="fog" x2="0" y2="1"><stop stop-color="#c5d4ca"/><stop offset="1" stop-color="#477668"/></linearGradient><linearGradient id="trail" x2="0" y2="1"><stop stop-color="#9ba995"/><stop offset="1" stop-color="#c2bea0"/></linearGradient>''','''<path d="M0 0h900v700H0z" fill="url(#fog)"/><path d="M0 388q235-127 453 7T900 360v340H0Z" fill="#709689"/><g fill="#507d71" opacity=".5"><path d="m110 70-95 430h190zM280 37l-105 459h210zM565 22 450 540h230zM788 55 675 531h230z"/></g><path d="M422 410q-85 111-24 151t-80 139h331q48-105-86-148t-82-142Z" fill="url(#trail)"/><g fill="#224f44"><path d="M79 21 0 411h158Z"/><path d="M69 150 0 563h179Z"/><path d="M810 0 696 484h204Z"/><path d="m824 143-124 483h200Z"/></g><g fill="#183e35"><path d="M135 700 251 99 365 700Z"/><path d="m202 283-78 289h219zM691 700 598 161 490 700Z"/></g><g stroke="#173a31" stroke-width="17"><path d="M249 236v464M601 308v392M82 91v609M816 31v669"/></g><path d="M0 654q124-59 340 46H0Zm900-62q-138-7-274 108h274Z" fill="#1d493a"/>''')
+
+svg('photo-5.svg','City after sunset, original demo illustration','''<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#3a446f"/><stop offset=".6" stop-color="#ad7f98"/><stop offset="1" stop-color="#efb699"/></linearGradient><linearGradient id="river" x2="0" y2="1"><stop stop-color="#7d829e"/><stop offset="1" stop-color="#303a61"/></linearGradient>''','''<path d="M0 0h900v700H0z" fill="url(#sky)"/><circle cx="707" cy="162" r="35" fill="#fce4c1" opacity=".8"/><path d="M0 429h900v271H0z" fill="url(#river)"/><g fill="#535a77"><path d="M0 297h84v145H0zM69 340h62V219h85v223h54V282h89v160h28V168h83v274h65V307h84v135h38V239h98v203h48V322h92v120h39V287h37v155H0Z"/></g><g fill="#303c59"><path d="M0 376h111v125H0zM92 318h64v183H92zM149 382h97v119h-97zM223 343h109v158H223zM353 254h86v247h-86zM425 384h66v117h-66zM513 341h98v160h-98zM649 303h74v198h-74zM739 363h112v138H739zM844 269h56v232h-56z"/></g><g stroke="#efcda2" stroke-width="7" opacity=".8"><path d="M110 344v9m20 18v9m-20 25v9m20 24v9M372 278v9m21-9v9m21 18v9m-42 17v9m21 21v9m21 21v9m-42 18v9m42 17v9m-21 19v9M534 362v9m21 18v9m21-36v9m21 41v9M668 328v9m21 17v9m16 30v9M762 386v9m21 16v9m21 20v9M860 296v9m22 11v9m-22 13v9m22 19v9"/></g><path d="M0 516h900v17H0z" fill="#24344f"/><path d="M0 614q270-57 470-15t430-13M0 661q235-45 421-10t479-3" stroke="#c9b3b6" opacity=".15" stroke-width="4" fill="none"/><g fill="#edc9ac" opacity=".3"><path d="m371 538 17 135h13l13-135zM673 538l7 90h13l7-90zM109 538l7 61h10l6-61z"/></g>''')
+
+svg('photo-6.svg','Blue hour abstract, original demo illustration','''<linearGradient id="b" x2="1" y2="1"><stop stop-color="#112d69"/><stop offset=".5" stop-color="#326bb1"/><stop offset="1" stop-color="#8ac9d3"/></linearGradient><linearGradient id="wave" x2=".7" y2="1"><stop stop-color="#89d5e8"/><stop offset=".5" stop-color="#4c87c7"/><stop offset="1" stop-color="#1b417d"/></linearGradient><linearGradient id="front" x2="1" y2="1"><stop stop-color="#316db1"/><stop offset="1" stop-color="#102859"/></linearGradient>''','''<path d="M0 0h900v700H0z" fill="url(#b)"/><circle cx="705" cy="165" r="184" fill="#91d8de" opacity=".12"/><path d="M-100 458Q167 19 429 267T1000 106v594H-100Z" fill="url(#wave)"/><path d="M-100 458Q167 19 429 267T1000 106" stroke="#a5dfec" stroke-width="3" fill="none" opacity=".7"/><path d="M-80 669Q199 239 487 481T1000 351v349H-80Z" fill="url(#front)"/><path d="M-80 669Q199 239 487 481T1000 351" stroke="#7ab9d7" opacity=".6" stroke-width="3" fill="none"/><path d="M0 700q231-216 421-95t479-17v112Z" fill="#142e64" opacity=".8"/>''')
+print('Created 3 PNG app icons, vector icon, and 6 original 900x700 demo gallery illustrations.')
